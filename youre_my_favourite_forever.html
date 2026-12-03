@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display for elegance, Plus Jakarta Sans for clean readability, Dancing Script for romantic accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tone.js for synthesized birthday melody and sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        cream: '#FDFBF7',
+                        gold: '#D4AF37',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'flicker': 'flicker 0.8s infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        flicker: {
+                            '0%': { transform: 'scale(1) rotate(-2deg)', opacity: '0.9' },
+                            '100%': { transform: 'scale(1.1) rotate(2deg)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900 overflow-x-hidden">
+
+    <!-- Confetti Canvas Overlay -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Floating Action Bar (Music Only) -->
+    <div class="fixed bottom-4 right-4 z-40 flex items-center gap-2 sm:gap-3">
+        <!-- Audio Toggle Button -->
+        <button id="music-toggle-btn" onclick="toggleMusic()" class="flex items-center gap-2 bg-white/90 backdrop-blur-md text-rose-700 border border-rose-200 shadow-lg hover:shadow-xl hover:bg-rose-50 px-4 py-3 rounded-full transition-all duration-300 text-sm font-medium" aria-label="Toggle Birthday Music">
+            <span id="music-icon">🎵</span>
+            <span id="music-text" class="hidden sm:inline">Play Melody</span>
+        </button>
+    </div>
+
+    <!-- Custom Toast Notification Box (Replaces alert()) -->
+    <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transform -translate-y-24 opacity-0 transition-all duration-500 pointer-events-none">
+        <div class="bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <span id="toast-icon">💖</span>
+            <span id="toast-message">Notification message</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 1: INTERACTIVE GIFT BOX LANDING SCREEN                          -->
+    <!-- ===================================================================== -->
+    <section id="landing-screen" class="min-h-screen flex flex-col items-center justify-center relative px-4 py-12 bg-gradient-to-b from-rose-50 via-cream to-rose-100/50 transition-opacity duration-1000">
+        <!-- Decorative Background Circles -->
+        <div class="absolute top-10 left-10 w-64 h-64 bg-rose-200/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 right-10 w-80 h-80 bg-amber-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center max-w-lg mx-auto z-10">
+            <p class="font-script text-3xl sm:text-4xl text-rose-600 mb-2 animate-pulse-slow">A special surprise awaits...</p>
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-slate-900 mb-6 tracking-tight">
+                For <span id="intro-partner-name" class="text-rose-600 italic">My Adleen</span>
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg mb-12 leading-relaxed">
+                Today is all about celebrating the wonderful person you are. Tap the gift box below to unwrap your birthday surprise!
+            </p>
+
+            <!-- Interactive SVG Gift Box -->
+            <div class="flex justify-center mb-8">
+                <button id="gift-box-btn" onclick="unwrapGift()" class="group relative focus:outline-none p-4 rounded-3xl transition-transform duration-300 hover:scale-105 active:scale-95 animate-float cursor-pointer" aria-label="Open Birthday Gift">
+                    <!-- Glow effect behind box -->
+                    <div class="absolute inset-0 bg-rose-400/20 rounded-full blur-2xl group-hover:bg-rose-400/40 transition-all duration-500"></div>
+                    
+                    <svg class="w-44 h-44 sm:w-52 sm:h-52 relative z-10 drop-shadow-2xl" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Box Base -->
+                        <rect x="35" y="85" width="130" height="95" rx="12" fill="#E11D48"/>
+                        <rect x="35" y="85" width="130" height="15" fill="#BE123C"/>
+                        <!-- Vertical Ribbon on Base -->
+                        <rect x="88" y="85" width="24" height="95" fill="#FBBF24"/>
+                        
+                        <!-- Box Lid Group (Animates upward when clicked) -->
+                        <g id="gift-lid" class="transition-transform duration-700 ease-out origin-bottom">
+                            <!-- Lid Base -->
+                            <rect x="25" y="60" width="150" height="28" rx="8" fill="#F43F5E"/>
+                            <!-- Lid Ribbon -->
+                            <rect x="88" y="60" width="24" height="28" fill="#FCD34D"/>
+                            <!-- Bow Loops -->
+                            <path d="M100 60C100 60 65 25 50 42C35 59 85 60 100 60Z" fill="#F59E0B"/>
+                            <path d="M100 60C100 60 135 25 150 42C165 59 115 60 100 60Z" fill="#F59E0B"/>
+                            <!-- Bow Center Knot -->
+                            <circle cx="100" cy="58" r="10" fill="#D97706"/>
+                        </g>
+                    </svg>
+                </button>
+            </div>
+
+            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-rose-500 bg-rose-100/80 px-4 py-2 rounded-full">
+                <span>✨ Tap the gift to open ✨</span>
+            </span>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 2: MAIN CELEBRATION EXPERIENCE (Hidden until gift is unwrapped) -->
+    <!-- ===================================================================== -->
+    <main id="main-content" class="hidden opacity-0 transition-opacity duration-1000">
+        
+        <!-- Hero Banner -->
+        <header class="relative pt-20 pb-24 sm:pt-28 sm:pb-32 px-4 text-center overflow-hidden bg-gradient-to-b from-rose-100/70 via-cream to-cream">
+            <div class="max-w-3xl mx-auto relative z-10">
+                <div class="inline-block px-4 py-1.5 mb-6 rounded-full bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold tracking-wider uppercase shadow-sm">
+                    <span id="display-date">another year, another reason to shine</span>
+                </div>
+                <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl font-bold text-slate-900 mb-6 leading-tight">
+                    Happy Birthday, <br class="sm:hidden" />
+                    <span id="display-partner-name" class="text-rose-600 italic">My Adleen</span>!
+                </h1>
+                <p id="display-subtitle" class="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-10">
+                    Today is all about you, the girl who makes ordinary days feel extraordinary. I hope this new chapter brings you endless happiness, beautiful memories, and everything your heart has been wishing for.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#love-letter" class="bg-rose-600 hover:bg-rose-700 text-white font-medium px-7 py-3.5 rounded-full shadow-lg shadow-rose-600/25 transition-all hover:-translate-y-0.5">
+                        Read My Note 💌
+                    </a>
+                    <a href="#wish-cake" class="bg-white hover:bg-rose-50 text-slate-800 border border-rose-200 font-medium px-7 py-3.5 rounded-full shadow-sm transition-all hover:-translate-y-0.5">
+                        Make a Wish 🎂
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Interactive Love Letter Section -->
+        <section id="love-letter" class="py-16 sm:py-24 px-4">
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl shadow-rose-900/5 border border-rose-100 relative">
+                    <!-- Decorative Corner Stamp -->
+                    <div class="absolute -top-5 -right-3 sm:-right-5 w-14 h-14 bg-rose-600 text-white rounded-2xl rotate-12 flex items-center justify-center shadow-lg text-2xl">
+                        ❤️
+                    </div>
+
+                    <p class="font-script text-3xl text-rose-600 mb-6">Dearest <span id="letter-partner-name">My Adleen</span>,</p>
+                    
+                    <div id="display-letter-body" class="space-y-4 text-slate-700 text-base sm:text-lg leading-relaxed font-normal">
+                        <p>Happy Birthday to the person who makes my world brighter just by being in it. Looking back at all the moments we have shared, I am endlessly grateful for your laughter, your patience, and the warmth you bring into my life every single day.</p>
+                        <p>You deserve all the happiness, love, and magic that this world has to offer, not just today but every day of the year. Thank you for being my sunflower, my confidant, and my greatest adventure.</p>
+                        <p>May this new chapter bring you closer to all your biggest dreams. I will be right beside you cheering you on every step of the way. If I could wish for one thing, it would be to see you smile a little more every day, to watch you achieve everything you've ever dreamed of, and to be there for all the little moments in between. I hope life treats you as gently and beautifully as you deserve.</p>
+                        <p>shine bright, pretty girl ♡</p>
+                    </div>
+
+                    <div class="mt-10 pt-6 border-t border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Forever & Always,</p>
+                            <p id="display-sender-name" class="font-script text-3xl text-slate-900 mt-1">Yours Aiman</p>
+                        </div>
+                        <button onclick="sendVirtualHug()" class="self-start sm:self-auto inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium px-5 py-2.5 rounded-full transition-colors text-sm">
+                            <span>🤗</span> Send a Hug Back
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reasons Why I Adore You (Interactive Cards) -->
+        <section class="py-16 sm:py-24 px-4 bg-rose-50/60">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center max-w-xl mx-auto mb-14">
+                    <span class="text-rose-600 font-semibold text-xs uppercase tracking-widest">Little Things & Big Moments</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-2">Reasons I Adore You</h2>
+                    <p class="text-slate-600 mt-3 text-sm sm:text-base">Tap each card to reveal a little reminder of why you mean so much to me.</p>
+                </div>
+
+                <div id="reasons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Birthday Cake & Make a Wish Section -->
+        <section id="wish-cake" class="py-20 sm:py-28 px-4 bg-gradient-to-b from-cream via-rose-50 to-rose-100/80 text-center">
+            <div class="max-w-xl mx-auto bg-white/80 backdrop-blur-md rounded-3xl p-8 sm:p-12 shadow-xl border border-rose-100">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-4">
+                    Birthday Tradition
+                </span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Close Your Eyes & Make a Wish</h2>
+                <p id="cake-instruction" class="text-slate-600 text-sm sm:text-base mb-8">
+                    Tap the candles (or click the button below) to blow them out and seal your birthday wish!
+                </p>
+
+                <!-- Interactive SVG Birthday Cake -->
+                <div class="flex justify-center my-6">
+                    <div onclick="blowOutCandles()" class="cursor-pointer group relative inline-block p-4 rounded-2xl transition-transform hover:scale-105" role="button" tabindex="0" aria-label="Birthday Cake with Lit Candles">
+                        <svg class="w-64 h-64 sm:w-72 sm:h-72 mx-auto" viewBox="0 0 260 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Cake Stand -->
+                            <ellipse cx="130" cy="215" rx="95" ry="12" fill="#E2E8F0"/>
+                            <rect x="118" y="190" width="24" height="25" fill="#CBD5E1"/>
+                            <ellipse cx="130" cy="190" rx="105" ry="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+
+                            <!-- Bottom Cake Layer -->
+                            <rect x="45" y="135" width="170" height="55" rx="14" fill="#FDA4AF"/>
+                            <!-- Frosting Drips Bottom -->
+                            <path d="M45 148C45 148 58 162 72 148C86 134 98 165 114 148C130 131 142 162 158 148C174 134 188 160 202 148C210 141 215 148 215 148V138C215 132 210 128 204 128H56C50 128 45 132 45 138V148Z" fill="#FFF1F2"/>
+
+                            <!-- Top Cake Layer -->
+                            <rect x="68" y="88" width="124" height="47" rx="12" fill="#FB7185"/>
+                            <!-- Frosting Drips Top -->
+                            <path d="M68 100C68 100 80 112 92 100C104 88 116 114 128 100C140 86 152 112 164 100C176 88 192 102 192 102V92C192 86 187 82 181 82H79C73 82 68 86 68 92V100Z" fill="#FFFFFF"/>
+
+                            <!-- Decorative Sprinkles -->
+                            <circle cx="90" cy="120" r="3" fill="#FBBF24"/>
+                            <circle cx="130" cy="122" r="3" fill="#38BDF8"/>
+                            <circle cx="170" cy="118" r="3" fill="#FBBF24"/>
+                            <circle cx="75" cy="172" r="3.5" fill="#FBBF24"/>
+                            <circle cx="115" cy="175" r="3.5" fill="#FFFFFF"/>
+                            <circle cx="155" cy="170" r="3.5" fill="#FBBF24"/>
+                            <circle cx="190" cy="174" r="3.5" fill="#FFFFFF"/>
+
+                            <!-- Candle 1 (Left) -->
+                            <rect x="92" y="50" width="8" height="32" rx="3" fill="#FEF08A" stroke="#F59E0B" stroke-width="1.5"/>
+                            <!-- Candle 2 (Center) -->
+                            <rect x="126" y="44" width="8" height="38" rx="3" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.5"/>
+                            <!-- Candle 3 (Right) -->
+                            <rect x="160" y="50" width="8" height="32" rx="3" fill="#FECDD3" stroke="#E11D48" stroke-width="1.5"/>
+
+                            <!-- Flames Group -->
+                            <g id="candle-flames" class="transition-opacity duration-500">
+                                <!-- Flame 1 -->
+                                <path class="animate-flicker origin-center" d="M96 28C96 28 89 38 96 45C103 38 96 28 96 28Z" fill="#F59E0B"/>
+                                <path d="M96 33C96 33 93 39 96 43C99 39 96 33 96 33Z" fill="#FEF08A"/>
+                                <!-- Flame 2 -->
+                                <path class="animate-flicker origin-center" d="M130 22C130 22 123 32 130 39C137 32 130 22 130 22Z" fill="#F59E0B"/>
+                                <path d="M130 27C130 27 127 33 130 37C133 33 130 27 130 27Z" fill="#FEF08A"/>
+                                <!-- Flame 3 -->
+                                <path class="animate-flicker origin-center" d="M164 28C164 28 157 38 164 45C171 38 164 28 164 28Z" fill="#F59E0B"/>
+                                <path d="M164 33C164 33 161 39 164 43C167 39 164 33 164 33Z" fill="#FEF08A"/>
+                            </g>
+
+                            <!-- Smoke Wisp Group (Hidden initially, shows when blown out) -->
+                            <g id="candle-smoke" class="opacity-0 transition-opacity duration-700">
+                                <path d="M96 42Q92 32 98 24T94 10" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none"/>
+                                <path d="M130 36Q135 26 128 18T132 4" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none"/>
+                                <path d="M164 42Q160 32 166 24T162 10" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-3">
+                    <button id="blow-candles-btn" onclick="blowOutCandles()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3.5 rounded-full shadow-lg shadow-rose-600/30 transition-all hover:-translate-y-0.5">
+                        💨 Blow Out Candles
+                    </button>
+                    <button id="relight-candles-btn" onclick="relightCandles()" class="hidden bg-amber-500 hover:bg-amber-600 text-white font-semibold px-8 py-3.5 rounded-full shadow-lg transition-all">
+                        🔥 Relight Candles
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-10 px-4 text-center text-slate-500 text-sm border-t border-rose-100 bg-white">
+            <p>Crafted with endless love for <span id="footer-partner-name" class="font-semibold text-rose-600">My Adleen</span> 💖</p>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (Audio, Confetti, Interactivity)                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // Fixed Configuration for My Adleen
+        const appState = {
+            partnerName: "My Adleen",
+            senderName: "Yours Aiman",
+            date: "another year, another reason to shine",
+            subtitle: "Today is all about you, the girl who makes ordinary days feel extraordinary. I hope this new chapter brings you endless happiness, beautiful memories, and everything your heart has been wishing for.",
+            letter: "Happy Birthday to the person who makes my world brighter just by being in it. Looking back at all the moments we have shared, I am endlessly grateful for your laughter, your patience, and the warmth you bring into my life every single day.\n\nYou deserve all the happiness, love, and magic that this world has to offer, not just today but every day of the year. Thank you for being my sunflower, my confidant, and my greatest adventure.\n\nMay this new chapter bring you closer to all your biggest dreams. I will be right beside you cheering you on every step of the way. If I could wish for one thing, it would be to see you smile a little more every day, to watch you achieve everything you've ever dreamed of, and to be there for all the little moments in between. I hope life treats you as gently and beautifully as you deserve.\n\nshine bright, pretty girl ♡"
+        };
+
+        // Interactive "Reasons I Adore You" Cards Data
+        const reasonsData = [
+            {
+                emoji: "✨",
+                title: "Your Radiant Smile",
+                preview: "Tap to open...",
+                message: "The way your eyes light up when you're genuinely happy is my absolute favorite sight in the entire world."
+            },
+            {
+                emoji: "🤍",
+                title: "Your Kind Heart",
+                preview: "Tap to open...",
+                message: "You care so deeply and effortlessly for the people around you. Being loved by you is the greatest privilege."
+            },
+            {
+                emoji: "😂",
+                title: "Our Endless Laughter",
+                preview: "Tap to open...",
+                message: "Even the most ordinary errands turn into unforgettable memories when I'm laughing alongside you."
+            },
+            {
+                emoji: "🏡",
+                title: "You Feel Like Home",
+                preview: "Tap to open...",
+                message: "No matter how chaotic life gets, one hug from you instantly brings me peace and makes everything feel right."
+            },
+            {
+                emoji: "🌟",
+                title: "Your Passion & Drive",
+                preview: "Tap to open...",
+                message: "Watching you chase your goals and pour your heart into what you love inspires me every single day."
+            },
+            {
+                emoji: "🧭",
+                title: "Our Future Together",
+                preview: "Tap to open...",
+                message: "Every plan I make for tomorrow is infinitely sweeter because you are right there in the picture."
+            }
+        ];
+
+        // =====================================================================
+        // INITIALIZATION
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderContent();
+            renderReasons();
+            resizeConfettiCanvas();
+        });
+
+        window.addEventListener('resize', resizeConfettiCanvas);
+
+        function renderContent() {
+            document.getElementById('intro-partner-name').textContent = appState.partnerName;
+            document.getElementById('display-partner-name').textContent = appState.partnerName;
+            document.getElementById('letter-partner-name').textContent = appState.partnerName;
+            document.getElementById('footer-partner-name').textContent = appState.partnerName;
+            document.getElementById('display-sender-name').textContent = appState.senderName;
+            document.getElementById('display-date').textContent = appState.date;
+            document.getElementById('display-subtitle').textContent = appState.subtitle;
+
+            // Format multi-paragraph letter safely
+            const letterContainer = document.getElementById('display-letter-body');
+            letterContainer.innerHTML = '';
+            appState.letter.split('\n').filter(p => p.trim() !== '').forEach(paragraph => {
+                const p = document.createElement('p');
+                p.textContent = paragraph;
+                letterContainer.appendChild(p);
+            });
+        }
+
+        function renderReasons() {
+            const grid = document.getElementById('reasons-grid');
+            grid.innerHTML = reasonsData.map((item, idx) => `
+                <div onclick="toggleReasonCard(${idx})" id="reason-card-${idx}" class="cursor-pointer bg-white rounded-2xl p-6 shadow-md hover:shadow-xl border border-rose-100 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between min-h-[180px]">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-2xl mb-4">
+                            ${item.emoji}
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-slate-900 mb-2">${item.title}</h3>
+                        <p id="reason-text-${idx}" class="text-rose-500 text-sm font-medium italic">
+                            ${item.preview}
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between text-xs text-slate-400">
+                        <span>Reason #${idx + 1}</span>
+                        <span id="reason-badge-${idx}" class="text-rose-500 font-semibold">Tap to reveal</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleReasonCard(idx) {
+            const textEl = document.getElementById(`reason-text-${idx}`);
+            const badgeEl = document.getElementById(`reason-badge-${idx}`);
+            const cardEl = document.getElementById(`reason-card-${idx}`);
+            const isRevealed = cardEl.dataset.revealed === 'true';
+
+            if (!isRevealed) {
+                textEl.textContent = reasonsData[idx].message;
+                textEl.className = "text-slate-600 text-sm leading-relaxed";
+                badgeEl.textContent = "❤️";
+                cardEl.classList.add('ring-2', 'ring-rose-300', 'bg-rose-50/30');
+                cardEl.dataset.revealed = 'true';
+                playSoftChime();
+            } else {
+                textEl.textContent = reasonsData[idx].preview;
+                textEl.className = "text-rose-500 text-sm font-medium italic";
+                badgeEl.textContent = "Tap to reveal";
+                cardEl.classList.remove('ring-2', 'ring-rose-300', 'bg-rose-50/30');
+                cardEl.dataset.revealed = 'false';
+            }
+        }
+
+        // =====================================================================
+        // STAGE TRANSITION: UNWRAPPING THE GIFT BOX
+        // =====================================================================
+        let isUnwrapped = false;
+
+        function unwrapGift() {
+            if (isUnwrapped) return;
+            isUnwrapped = true;
+
+            // Animate Gift Lid
+            const lid = document.getElementById('gift-lid');
+            lid.style.transform = 'translateY(-45px) rotate(-12deg)';
+
+            // Launch celebration confetti & play birthday melody
+            launchConfetti(140);
+            startBirthdayMelody();
+
+            // Transition screens smoothly
+            setTimeout(() => {
+                const landing = document.getElementById('landing-screen');
+                const main = document.getElementById('main-content');
+
+                landing.classList.add('opacity-0');
+                setTimeout(() => {
+                    landing.classList.add('hidden');
+                    main.classList.remove('hidden');
+                    // Trigger reflow for fade-in
+                    void main.offsetWidth;
+                    main.classList.remove('opacity-0');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 700);
+            }, 650);
+        }
+
+        // =====================================================================
+        // INTERACTIVE BIRTHDAY CAKE & CANDLES
+        // =====================================================================
+        let candlesLit = true;
+
+        function blowOutCandles() {
+            if (!candlesLit) return;
+            candlesLit = false;
+
+            document.getElementById('candle-flames').classList.add('opacity-0');
+            document.getElementById('candle-smoke').classList.remove('opacity-0');
+            document.getElementById('blow-candles-btn').classList.add('hidden');
+            document.getElementById('relight-candles-btn').classList.remove('hidden');
+            document.getElementById('cake-instruction').textContent = "Yay!! Your birthday wish has been sent to the stars! ✨";
+
+            playSoftChime();
+            launchConfetti(160);
+            showToast("🎉 Happy Birthday! May all your wishes come true!");
+        }
+
+        function relightCandles() {
+            candlesLit = true;
+            document.getElementById('candle-flames').classList.remove('opacity-0');
+            document.getElementById('candle-smoke').classList.add('opacity-0');
+            document.getElementById('blow-candles-btn').classList.remove('hidden');
+            document.getElementById('relight-candles-btn').classList.add('hidden');
+            document.getElementById('cake-instruction').textContent = "Tap the candles (or click the button below) to blow them out and seal your birthday wish!";
+        }
+
+        function sendVirtualHug() {
+            launchConfetti(80);
+            playSoftChime();
+            showToast(`🤗 Virtual hug delivered straight to ${appState.senderName}!`);
+        }
+
+        // Custom Toast Notification Handler
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // =====================================================================
+        // TONE.JS SYNTHESIZED BIRTHDAY MELODY & CHIMES (No external audio files)
+        // =====================================================================
+        let isPlayingMusic = false;
+        let melodySequence = null;
+        let synth = null;
+
+        async function startBirthdayMelody() {
+            if (isPlayingMusic) return;
+            try {
+                await Tone.start();
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.05, decay: 0.2, sustain: 0.3, release: 1 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+
+                // Gentle music-box arrangement of "Happy Birthday"
+                const notes = [
+                    { time: "0:0:0", note: "C4", dur: "8n" },
+                    { time: "0:0:2", note: "C4", dur: "8n" },
+                    { time: "0:1:0", note: "D4", dur: "4n" },
+                    { time: "0:2:0", note: "C4", dur: "4n" },
+                    { time: "0:3:0", note: "F4", dur: "4n" },
+                    { time: "1:0:0", note: "E4", dur: "2n" },
+
+                    { time: "1:2:0", note: "C4", dur: "8n" },
+                    { time: "1:2:2", note: "C4", dur: "8n" },
+                    { time: "1:3:0", note: "D4", dur: "4n" },
+                    { time: "2:0:0", note: "C4", dur: "4n" },
+                    { time: "2:1:0", note: "G4", dur: "4n" },
+                    { time: "2:2:0", note: "F4", dur: "2n" },
+
+                    { time: "3:0:0", note: "C4", dur: "8n" },
+                    { time: "3:0:2", note: "C4", dur: "8n" },
+                    { time: "3:1:0", note: "C5", dur: "4n" },
+                    { time: "3:2:0", note: "A4", dur: "4n" },
+                    { time: "3:3:0", note: "F4", dur: "4n" },
+                    { time: "4:0:0", note: "E4", dur: "4n" },
+                    { time: "4:1:0", note: "D4", dur: "2n" },
+
+                    { time: "4:3:0", note: "Bb4", dur: "8n" },
+                    { time: "4:3:2", note: "Bb4", dur: "8n" },
+                    { time: "5:0:0", note: "A4", dur: "4n" },
+                    { time: "5:1:0", note: "F4", dur: "4n" },
+                    { time: "5:2:0", note: "G4", dur: "4n" },
+                    { time: "5:3:0", note: "F4", dur: "2n" }
+                ];
+
+                if (melodySequence) {
+                    melodySequence.dispose();
+                }
+
+                melodySequence = new Tone.Part((time, value) => {
+                    synth.triggerAttackRelease(value.note, value.dur, time);
+                }, notes);
+
+                melodySequence.loop = true;
+                melodySequence.loopEnd = "6:2:0";
+                Tone.Transport.bpm.value = 105;
+                Tone.Transport.start();
+                melodySequence.start(0);
+
+                isPlayingMusic = true;
+                updateMusicUI();
+            } catch (e) {
+                console.warn("Audio playback requires user interaction:", e);
+            }
+        }
+
+        function stopBirthdayMelody() {
+            if (melodySequence) {
+                melodySequence.stop();
+            }
+            Tone.Transport.stop();
+            isPlayingMusic = false;
+            updateMusicUI();
+        }
+
+        function toggleMusic() {
+            if (isPlayingMusic) {
+                stopBirthdayMelody();
+            } else {
+                startBirthdayMelody();
+            }
+        }
+
+        function updateMusicUI() {
+            const icon = document.getElementById('music-icon');
+            const text = document.getElementById('music-text');
+            if (isPlayingMusic) {
+                icon.textContent = "🔊";
+                text.textContent = "Pause Melody";
+            } else {
+                icon.textContent = "🎵";
+                text.textContent = "Play Melody";
+            }
+        }
+
+        async function playSoftChime() {
+            try {
+                await Tone.start();
+                const chimeSynth = new Tone.Synth({
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.4, sustain: 0, release: 0.4 }
+                }).toDestination();
+                chimeSynth.volume.value = -10;
+                chimeSynth.triggerAttackRelease("E5", "8n");
+                setTimeout(() => chimeSynth.triggerAttackRelease("B5", "8n"), 110);
+            } catch (e) {
+                // Ignore if audio context not yet unlocked
+            }
+        }
+
+        // =====================================================================
+        // CELEBRATION CONFETTI PARTICLE ENGINE
+        // =====================================================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeConfettiCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function launchConfetti(count = 100) {
+            const colors = ['#F43F5E', '#FB7185', '#FBBF24', '#38BDF8', '#A78BFA', '#34D399'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 6 - 3,
+                    shape: Math.random() > 0.3 ? 'rect' : 'heart'
+                });
+            }
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'rect') {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                } else {
+                    // Draw tiny heart
+                    const s = p.size * 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s);
+                    ctx.bezierCurveTo(-s * 2, -s, -s, -s * 2.5, 0, -s);
+                    ctx.bezierCurveTo(s, -s * 2.5, s * 2, -s, 0, s);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                if (p.y > canvas.height + 20) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+    </script>
+</body>
+</html>
